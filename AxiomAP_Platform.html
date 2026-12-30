@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AxiomAP — Master AP &amp; SAT Logic</title>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0a0c10',
+            surface: '#11141c',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0a0c10;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    .bg-grid-pattern {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200 relative bg-grid-pattern">
+
+  <!-- Ambient Background Orbs -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-40 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px]"></div>
+    <div class="absolute top-32 right-1/4 w-80 h-80 bg-cyan-500/15 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-10 left-1/3 w-72 h-72 bg-violet-600/10 rounded-full blur-[120px]"></div>
+  </div>
+
+  <!-- Top Header & Navigation -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0a0c10]/85 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Custom Geometric SVG Logo Mark -->
+      <button type="button" onclick="switchView('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-white/15 flex items-center justify-center shadow-lg shadow-indigo-500/10 group-hover:border-indigo-400/50 transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="axiomLogoGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#818CF8" />
+                <stop offset="50%" stop-color="#A78BFA" />
+                <stop offset="100%" stop-color="#22D3EE" />
+              </linearGradient>
+            </defs>
+            <path d="M16 3L27.2583 9.5V22.5L16 29L4.74167 22.5V9.5L16 3Z" stroke="url(#axiomLogoGrad)" stroke-width="2" stroke-linejoin="round" fill="rgba(99, 102, 241, 0.08)" />
+            <path d="M10.5 21.5L16 9.5L21.5 21.5" stroke="url(#axiomLogoGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12.8 17.2H19.2" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="font-display font-bold text-lg tracking-tight text-white">
+          Axiom<span class="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">AP</span>
+        </span>
+      </button>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-2 bg-white/5 p-1 rounded-xl border border-white/10">
+        <button id="nav-home" type="button" onclick="switchView('home')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white/10 text-white shadow-sm">
+          Home
+        </button>
+        <button id="nav-faq" type="button" onclick="switchView('faq')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-gray-400 hover:text-white">
+          FAQ
+        </button>
+        <button id="nav-waitlist" type="button" onclick="switchView('waitlist')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-500 to-cyan-500 text-white hover:from-indigo-400 hover:to-cyan-400 transition-all shadow-md shadow-indigo-500/20">
+          Waitlist
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Single-Screen Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-14">
+
+    <!-- ==================== VIEW 1: HOME / ENTRY TAB ==================== -->
+    <section id="view-home" class="animate-fade-in-up">
+      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-medium mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          Built by 5s &amp; 1550+ Scorers &bull; 4+ Guarantee
+        </div>
+        <h1 class="font-display font-bold text-3xl sm:text-5xl tracking-tight text-white leading-[1.14] mb-4">
+          Planning to conquer the <span class="bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400 bg-clip-text text-transparent">APs</span> or <span class="bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">SAT</span> exams?
+        </h1>
+        <p class="text-gray-400 text-sm sm:text-base leading-relaxed">
+          Choose your battlefield. Take a 60-second logic diagnostic and uncover your real score potential—no fluff, no luck.
+        </p>
+      </div>
+
+      <!-- Two Large Interactive Choice Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-12">
+        <!-- AP Exams Card -->
+        <button type="button" onclick="switchView('ap-select')" class="group text-left p-6 sm:p-8 rounded-3xl bg-[#11141c]/90 border border-indigo-500/30 hover:border-indigo-400/80 transition-all shadow-xl shadow-indigo-500/5 hover:shadow-indigo-500/20 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-500 opacity-70 group-hover:opacity-100 transition-opacity"></div>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mb-5 text-indigo-300 font-display font-bold text-sm">
+            AP
+          </div>
+          <h2 class="font-display font-bold text-2xl text-white group-hover:text-indigo-300 transition-colors mb-2">
+            AP Exams
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-400 leading-relaxed mb-5">
+            12 core STEM &amp; social science exams—Physics, Calculus, Chem, Bio, Precalc, Stats, Psych, and Environmental Science.
+          </p>
+          <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-400 group-hover:translate-x-1 transition-transform">
+            Choose Your APs &rarr;
+          </span>
+        </button>
+
+        <!-- SAT Exam Card -->
+        <button type="button" onclick="switchView('sat-select')" class="group text-left p-6 sm:p-8 rounded-3xl bg-[#11141c]/90 border border-cyan-500/30 hover:border-cyan-400/80 transition-all shadow-xl shadow-cyan-500/5 hover:shadow-cyan-500/20 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-cyan-500 to-indigo-500 opacity-70 group-hover:opacity-100 transition-opacity"></div>
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-5 text-cyan-300 font-display font-bold text-sm">
+            SAT
+          </div>
+          <h2 class="font-display font-bold text-2xl text-white group-hover:text-cyan-300 transition-colors mb-2">
+            SAT Exam
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-400 leading-relaxed mb-5">
+            Digital SAT English, Math, or Both. Get your logic-weighted baseline (1100–1300) and roadmap to 1500+.
+          </p>
+          <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-400 group-hover:translate-x-1 transition-transform">
+            Start SAT Track &rarr;
+          </span>
+        </button>
+      </div>
+
+      <!-- Team Leader Quote & Philosophy Block -->
+      <div class="p-6 sm:p-8 rounded-3xl bg-[#11141c]/80 border border-white/10 backdrop-blur-md space-y-6">
+        <div class="text-center max-w-2xl mx-auto">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-400 mb-3">Our Philosophy</p>
+          <blockquote class="font-display font-bold text-xl sm:text-2xl text-white leading-snug mb-3">
+            &ldquo;Building the universe from a grain of sand.&rdquo;
+          </blockquote>
+          <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Every massive score is built from relentless focus on the smallest details—one concept, one FRQ rubric word, one MCQ trap at a time.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/10">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+            <p class="text-xs sm:text-sm text-gray-300 italic leading-relaxed mb-3">
+              &ldquo;Our team didn&rsquo;t just study these exams—they conquered them with 5s across the board and 1550+ SAT scores. We teach the exact mental models we used.&rdquo;
+            </p>
+            <p class="text-[11px] font-semibold text-indigo-300">— Team Leader, AxiomAP</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+            <p class="text-xs sm:text-sm text-gray-300 italic leading-relaxed mb-3">
+              &ldquo;Memorizing old questions fails the second the College Board twists a number. When you understand the underlying logic, there is no such thing as a surprise question.&rdquo;
+            </p>
+            <p class="text-[11px] font-semibold text-cyan-300">— Lead Curriculum Architect</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SAT FOCUS SELECT ==================== -->
+    <section id="view-sat-select" class="hidden animate-fade-in-up max-w-2xl mx-auto">
+      <button type="button" onclick="switchView('home')" class="text-xs sm:text-sm text-gray-400 hover:text-white transition-colors mb-6 inline-block">
+        &larr; Back to Home
+      </button>
+
+      <div class="text-center mb-8">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-medium mb-3">
+          Digital SAT Diagnostic
+        </span>
+        <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mb-3">What are you aiming for?</h2>
+        <p class="text-gray-400 text-sm sm:text-base">Pick your focus area and we&rsquo;ll tailor your diagnostic questions.</p>
+      </div>
+
+      <div class="space-y-3">
+        <button type="button" onclick="startSatDiagnostic('English')" class="w-full p-5 rounded-2xl bg-[#11141c]/90 border border-white/10 hover:border-cyan-400/60 transition-all flex items-center justify-between text-left group">
+          <div>
+            <h3 class="font-display font-bold text-lg text-white group-hover:text-cyan-300 transition-colors">English (Reading &amp; Writing)</h3>
+            <p class="text-xs sm:text-sm text-gray-400">Rhetoric, inference logic, grammar precision, and trap elimination.</p>
+          </div>
+          <span class="text-cyan-400 text-lg font-bold group-hover:translate-x-1 transition-transform">&rarr;</span>
+        </button>
+
+        <button type="button" onclick="startSatDiagnostic('Math')" class="w-full p-5 rounded-2xl bg-[#11141c]/90 border border-white/10 hover:border-indigo-400/60 transition-all flex items-center justify-between text-left group">
+          <div>
+            <h3 class="font-display font-bold text-lg text-white group-hover:text-indigo-300 transition-colors">Math</h3>
+            <p class="text-xs sm:text-sm text-gray-400">Algebra, functions, geometry, and high-speed problem-solving shortcuts.</p>
+          </div>
+          <span class="text-indigo-400 text-lg font-bold group-hover:translate-x-1 transition-transform">&rarr;</span>
+        </button>
+
+        <button type="button" onclick="startSatDiagnostic('Both')" class="w-full p-5 rounded-2xl bg-gradient-to-r from-indigo-500/15 to-cyan-500/15 border border-cyan-500/40 hover:border-cyan-400 transition-all flex items-center justify-between text-left group">
+          <div>
+            <div class="flex items-center gap-2 mb-0.5">
+              <h3 class="font-display font-bold text-lg text-white">Both (Full Composite)</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/20 text-cyan-300">Recommended</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-300">Balanced Math &amp; Reading/Writing diagnostic for your 1500+ composite path.</p>
+          </div>
+          <span class="text-white text-lg font-bold group-hover:translate-x-1 transition-transform">&rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: AP EXAMS MULTI-SELECT ==================== -->
+    <section id="view-ap-select" class="hidden animate-fade-in-up max-w-3xl mx-auto">
+      <button type="button" onclick="switchView('home')" class="text-xs sm:text-sm text-gray-400 hover:text-white transition-colors mb-6 inline-block">
+        &larr; Back to Home
+      </button>
+
+      <div class="text-center mb-8">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-medium mb-3">
+          AP Exam Selector
+        </span>
+        <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mb-3">Select your AP exams</h2>
+        <p class="text-gray-400 text-sm sm:text-base">Tap one or more of the 12 exams you&rsquo;re taking this year.</p>
+      </div>
+
+      <div id="ap-subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-7"></div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-[#11141c]/90 border border-white/10">
+        <p id="ap-selected-count" class="text-xs sm:text-sm text-gray-400">0 exams selected</p>
+        <button id="ap-start-btn" type="button" onclick="startApDiagnostic()" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl font-display font-bold text-sm bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:from-indigo-400 hover:to-cyan-400 transition-all shadow-lg shadow-indigo-500/20">
+          Start Diagnostic &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: DIAGNOSTIC QUIZ ==================== -->
+    <section id="view-quiz" class="hidden animate-fade-in-up max-w-2xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <button type="button" onclick="goBackFromQuiz()" class="text-xs sm:text-sm text-gray-400 hover:text-white transition-colors">
+          &larr; Change Selection
+        </button>
+        <span id="quiz-subject-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+          Diagnostic
+        </span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-8">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 transition-all duration-300" style="width: 25%"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="p-6 sm:p-8 rounded-3xl bg-[#11141c]/95 border border-white/10 shadow-2xl">
+        <p id="quiz-step-label" class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-3">Question 1 of 4</p>
+        <h2 id="quiz-question-text" class="font-display font-bold text-xl sm:text-2xl text-white leading-snug mb-6">
+          Loading question...
+        </h2>
+        <div id="quiz-options" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: DIAGNOSTIC RESULTS & PITCH ==================== -->
+    <section id="view-results" class="hidden animate-fade-in-up max-w-3xl mx-auto">
+      <div class="p-6 sm:p-9 rounded-3xl bg-[#11141c]/95 border border-white/15 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500"></div>
+
+        <!-- Score Header -->
+        <div class="text-center mb-8">
+          <p id="result-eyebrow" class="text-xs font-semibold uppercase tracking-widest text-cyan-400 mb-2">
+            Estimated Baseline
+          </p>
+          <div id="result-score" class="font-display font-bold text-5xl sm:text-6xl tracking-tight bg-gradient-to-r from-indigo-300 via-white to-cyan-300 bg-clip-text text-transparent my-2">
+            1240
+          </div>
+          <p id="result-headline" class="font-display font-bold text-xl sm:text-2xl text-white mb-3">
+            You have the potential to reach 1500+ with this coursework.
+          </p>
+          <p id="result-glaze" class="text-gray-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
+            Your intuition already catches patterns faster than most students. With structured guidance and sharp exam logic, you are built for the top tier.
+          </p>
+        </div>
+
+        <!-- Dynamic Roadmap Stats -->
+        <div id="result-roadmap" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8"></div>
+
+        <!-- Core AxiomAP Pitch: Exam Evolution, 80% Luck, Why Not AI / Generic Tutors -->
+        <div class="space-y-4 mb-8">
+          <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+            <h3 id="pitch-change-title" class="font-display font-bold text-base sm:text-lg text-white mb-1.5">
+              The Exam Has Changed — No More Recycled Questions
+            </h3>
+            <p id="pitch-change-body" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+              The College Board no longer recycles old questions. Every test relies purely on <strong class="text-white">logic, pattern recognition, and strategic approach</strong>—not memorizing leaks.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-rose-500/5 border border-rose-500/20">
+              <h4 class="font-display font-bold text-sm sm:text-base text-rose-300 mb-1.5">The 80% Luck Trap</h4>
+              <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                Studying blindly or hoping familiar problems show up leaves roughly <strong class="text-white">80% of your score to pure luck</strong>. One unfamiliar twist and the whole strategy collapses.
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
+              <h4 class="font-display font-bold text-sm sm:text-base text-indigo-300 mb-1.5">Why Generic AI &amp; Tutors Fail</h4>
+              <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                Generic AI hallucinates rubrics and gives surface answers. Ordinary tutors teach textbook fluff. AxiomAP was built by <strong class="text-white">5s &amp; 1550+ veterans</strong> who know every FRQ rubric keyword and MCQ trap.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Button to Waitlist -->
+        <div class="text-center">
+          <button type="button" onclick="switchView('waitlist')" class="w-full sm:w-auto px-10 py-4 rounded-2xl font-display font-bold text-base bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 hover:from-indigo-400 hover:to-cyan-400 hover:scale-[1.02] active:scale-[0.98] transition-all">
+            Let&rsquo;s Conquer &rarr;
+          </button>
+          <p class="text-xs text-gray-500 mt-3">Backed by our guaranteed minimum score of 4 policy or full refund.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: WAITLIST SECTION ==================== -->
+    <section id="view-waitlist" class="hidden animate-fade-in-up max-w-3xl mx-auto">
+      <div class="p-6 sm:p-9 rounded-3xl bg-[#11141c]/95 border border-white/15 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500"></div>
+
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium mb-3">
+            4+ Score Guarantee or Full Refund
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-3">Lock In Your Early Access</h2>
+          <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+            The time left before exam day is <strong class="text-white">more than enough</strong> to turn you from zero to hero. We&rsquo;ll email you the moment the updated College Board-aligned course goes live.
+          </p>
+        </div>
+
+        <!-- Non-Redirecting Formspree Fetch Form -->
+        <form id="waitlist-form" action="https://formspree.io/f/xvkrykkk" method="POST" class="space-y-4 max-w-md mx-auto mb-9">
+          <div>
+            <label for="wl-name" class="block text-xs font-medium text-gray-400 mb-1.5 ml-1">First Name</label>
+            <input id="wl-name" name="name" type="text" required placeholder="e.g., Alex" class="w-full px-4 py-3.5 rounded-xl bg-[#0a0c10]/90 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm sm:text-base" />
+          </div>
+          <div>
+            <label for="wl-email" class="block text-xs font-medium text-gray-400 mb-1.5 ml-1">Email Address</label>
+            <input id="wl-email" name="email" type="email" required placeholder="alex@example.com" class="w-full px-4 py-3.5 rounded-xl bg-[#0a0c10]/90 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm sm:text-base" />
+          </div>
+          <button id="wl-submit-btn" type="submit" class="w-full mt-2 py-4 px-6 rounded-xl font-display font-bold text-base bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/30 hover:from-indigo-400 hover:to-cyan-400 transition-all">
+            Join the Waitlist
+          </button>
+          <p id="wl-status" class="text-sm text-center font-medium hidden pt-1"></p>
+          <p class="text-[11px] text-center text-gray-500 pt-1">
+            Zero spam. Instant update notifications when new College Board modules drop.
+          </p>
+        </form>
+
+        <!-- Trust & Guarantee Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-7 border-t border-white/10 mb-7">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <h4 class="font-display font-bold text-sm text-emerald-300 mb-1">Guaranteed 4+ Score or Refund</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">Complete the coursework with us and hit at least a 4—or receive a full refund under our guarantee policy.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <h4 class="font-display font-bold text-sm text-cyan-300 mb-1">Infinite Practice Questions</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">Unlimited targeted drills designed to take you from zero to hero before exam day.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <h4 class="font-display font-bold text-sm text-indigo-300 mb-1">FRQ Rubrics &amp; MCQ Tricks</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">Built by experts who aced every listed exam with 5s and 1550+ scores and have real past teaching experience.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <h4 class="font-display font-bold text-sm text-violet-300 mb-1">College Board Aligned Updates</h4>
+            <p class="text-xs text-gray-400 leading-relaxed">We notify you directly by email whenever modules update so you stay 100% aligned with this year&rsquo;s curriculum.</p>
+          </div>
+        </div>
+
+        <!-- Team Leader Philosophy Motto -->
+        <div class="p-5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-cyan-500/10 border border-white/10 text-center">
+          <p class="font-display font-bold text-base sm:text-lg text-white mb-1">
+            &ldquo;Building the universe from a grain of sand.&rdquo;
+          </p>
+          <p class="text-xs text-gray-300 max-w-lg mx-auto leading-relaxed">
+            We obsess over every single detail of your preparation so nothing is left to chance. &mdash; <span class="text-cyan-300 font-medium">AxiomAP Team Leader</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: FAQ TAB ==================== -->
+    <section id="view-faq" class="hidden animate-fade-in-up max-w-3xl mx-auto">
+      <div class="text-center mb-10">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-medium mb-4">
+          Frequently Asked Questions
+        </span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-3">Got Questions? We Got Answers.</h2>
+        <p class="text-gray-400 text-sm sm:text-base">Everything about our 4+ refund guarantee, diagnostics, and why AxiomAP works.</p>
+      </div>
+
+      <div id="faq-container" class="space-y-3"></div>
+
+      <div class="mt-9 p-6 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-cyan-500/10 border border-white/10 text-center">
+        <p class="text-sm text-gray-200 mb-3">Need instant help? Chat with our AI Support Bot in the bottom-right corner.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="toggleChat(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-medium border border-white/10 transition-all">
+            Open AI Support Bot
+          </button>
+          <button type="button" onclick="switchView('waitlist')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white text-xs sm:text-sm font-semibold transition-all">
+            Join the Waitlist
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-6 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+      <span>&copy; 2026 AxiomAP. Building the universe from a grain of sand.</span>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="switchView('home')" class="hover:text-gray-300 transition-colors">Home</button>
+        <button type="button" onclick="switchView('faq')" class="hover:text-gray-300 transition-colors">FAQ</button>
+        <button type="button" onclick="switchView('waitlist')" class="hover:text-gray-300 transition-colors">Waitlist</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING AI SUPPORT BOT ==================== -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div id="ai-chat-panel" class="hidden w-[calc(100vw-2.5rem)] sm:w-96 mb-3 rounded-2xl bg-[#11141c]/95 border border-white/15 shadow-2xl shadow-black/60 backdrop-blur-xl overflow-hidden flex flex-col" style="max-height: 70vh;">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600/20 to-cyan-600/20 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white text-xs font-bold shadow-md">
+            AI
+          </div>
+          <div>
+            <h4 class="font-display font-bold text-sm text-white leading-tight">AxiomAP Support</h4>
+            <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online now
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleChat(false)" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-all" aria-label="Close chat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="chat-messages" class="chat-scroll flex-1 p-4 space-y-3 overflow-y-auto text-sm min-h-[220px] max-h-[300px]">
+        <div class="flex items-start gap-2.5">
+          <div class="w-6 h-6 rounded-md bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">AI</div>
+          <div class="bg-white/5 border border-white/10 text-gray-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 leading-relaxed">
+            Hey! I&rsquo;m the AxiomAP assistant. Ask me about the <strong>4+ refund guarantee</strong>, <strong>SAT 1500+</strong>, our <strong>12 AP exams</strong>, or the <strong>80% luck trap</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="px-3 pb-2 flex flex-wrap gap-1.5">
+        <button type="button" onclick="sendQuickReply('How does the refund guarantee work?')" class="px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/40 text-gray-300 hover:text-white transition-all">
+          Refund policy?
+        </button>
+        <button type="button" onclick="sendQuickReply('What is the 80% luck idea?')" class="px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/40 text-gray-300 hover:text-white transition-all">
+          80% luck?
+        </button>
+        <button type="button" onclick="sendQuickReply('Which AP exams are included?')" class="px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/40 text-gray-300 hover:text-white transition-all">
+          AP list?
+        </button>
+      </div>
+
+      <form id="chat-form" class="p-3 border-t border-white/10 flex items-center gap-2 bg-[#0a0c10]/60">
+        <input id="chat-input" type="text" placeholder="Ask a question..." autocomplete="off" class="flex-1 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white text-xs font-semibold hover:from-indigo-400 hover:to-cyan-400 transition-all">
+          Send
+        </button>
+      </form>
+    </div>
+
+    <button id="ai-chat-toggle" type="button" onclick="toggleChat()" class="w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 text-white shadow-xl shadow-indigo-500/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center border border-white/20" aria-label="Open AI Support Bot">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // ---------------- ALL 12 AP SUBJECTS ----------------
+    const AP_SUBJECTS = [
+      { id: 'Physics 1', tag: 'F=ma', desc: 'Kinematics, dynamics, energy, rotation' },
+      { id: 'Physics 2', tag: 'Fluids', desc: 'Thermo, E&M, optics, modern physics' },
+      { id: 'Physics C: Mechanics', tag: 'Calc Mech', desc: 'Calculus-based forces & motion' },
+      { id: 'Physics C: E&M', tag: 'Maxwell', desc: 'Electrostatics, circuits, magnetism' },
+      { id: 'Calculus AB', tag: '∫dx', desc: 'Limits, derivatives, integrals' },
+      { id: 'Calculus BC', tag: 'Σ', desc: 'Series, parametrics, polar curves' },
+      { id: 'Chemistry', tag: 'ΔG', desc: 'Equilibrium, kinetics, thermo, acids' },
+      { id: 'Biology', tag: 'DNA', desc: 'Cells, genetics, evolution, ecology' },
+      { id: 'Precalculus', tag: 'f(x)', desc: 'Polynomials, trig, vectors, matrices' },
+      { id: 'Statistics', tag: 'p-val', desc: 'Probability, inference, regression' },
+      { id: 'Psychology', tag: 'Mind', desc: 'Cognition, behavior, neurobiology' },
+      { id: 'Environmental Science', tag: 'Eco', desc: 'Systems, energy, sustainability' },
+    ];
+
+    // ---------------- QUESTION BANKS ----------------
+    const SAT_QUESTIONS = {
+      English: [
+        {
+          q: 'Which strategy is most reliable on Digital SAT Rhetoric & Inference questions?',
+          options: ['Eliminate out-of-scope or extreme claims', 'Pick the longest answer choice', 'Rely on memorized old leaks', 'Choose the most complex vocabulary'],
+          answer: 0,
+        },
+        {
+          q: 'Choose the grammatically correct sentence: "The research team ___ its findings before submitting the paper."',
+          options: ['verified', 'have verified', 'verifying', 'were verifying'],
+          answer: 0,
+        },
+        {
+          q: 'An author writes "While the device appears revolutionary, preliminary trials reveal unstable battery life." The author’s tone is best described as:',
+          options: ['Measured skepticism', 'Complete dismissal', 'Enthusiastic endorsement', 'Indifferent neutrality'],
+          answer: 0,
+        },
+        {
+          q: 'When two punctuation choices are grammatically equivalent (like a period and a semicolon), what does that usually mean on the SAT?',
+          options: ['Both are likely wrong', 'Pick the semicolon first', 'Pick the period first', 'The question has two right answers'],
+          answer: 0,
+        },
+      ],
+      Math: [
+        {
+          q: 'If 3x + 9 = 24, what is the value of 6x − 2?',
+          options: ['28', '30', '32', '26'],
+          answer: 0,
+        },
+        {
+          q: 'A line passes through (0, 4) with slope −2. What is its x-intercept?',
+          options: ['(2, 0)', '(-2, 0)', '(4, 0)', '(0, 2)'],
+          answer: 0,
+        },
+        {
+          q: 'If x² − 16 = 0 and x > 0, what is the value of (x + 1)²?',
+          options: ['25', '16', '9', '36'],
+          answer: 0,
+        },
+        {
+          q: 'A jacket is discounted by 20% and then taxed by 10%. Compared to the original price, the final price is:',
+          options: ['88% of original', '90% of original', '80% of original', '92% of original'],
+          answer: 0,
+        },
+      ],
+      Both: [
+        {
+          q: 'If 3x + 9 = 24, what is the value of 6x − 2?',
+          options: ['28', '30', '32', '26'],
+          answer: 0,
+        },
+        {
+          q: 'Which strategy is most reliable on Digital SAT Rhetoric & Inference questions?',
+          options: ['Eliminate out-of-scope or extreme claims', 'Pick the longest answer choice', 'Rely on memorized old leaks', 'Choose the most complex vocabulary'],
+          answer: 0,
+        },
+        {
+          q: 'A line passes through (0, 4) with slope −2. What is its x-intercept?',
+          options: ['(2, 0)', '(-2, 0)', '(4, 0)', '(0, 2)'],
+          answer: 0,
+        },
+        {
+          q: 'When a period and a semicolon appear in otherwise identical answer choices, what is the fastest logic trick?',
+          options: ['Eliminate both', 'Always pick the period', 'Always pick the semicolon', 'Re-read the whole passage'],
+          answer: 0,
+        },
+      ],
+    };
+
+    const AP_QUESTIONS_BY_SUBJECT = {
+      'Physics 1': {
+        q: '[Physics 1] A ball is thrown straight up. At its highest point, its acceleration is:',
+        options: ['9.8 m/s² downward', '0 m/s²', '9.8 m/s² upward', 'Undefined'],
+        answer: 0,
+      },
+      'Physics 2': {
+        q: '[Physics 2] For an ideal incompressible fluid moving faster through a narrow pipe, the pressure:',
+        options: ['Decreases', 'Increases', 'Stays constant', 'Drops to zero'],
+        answer: 0,
+      },
+      'Physics C: Mechanics': {
+        q: '[Physics C: Mech] The derivative of momentum with respect to time (dp/dt) equals:',
+        options: ['Net force', 'Kinetic energy', 'Impulse', 'Work'],
+        answer: 0,
+      },
+      'Physics C: E&M': {
+        q: '[Physics C: E&M] According to Gauss’s Law, electric flux through a closed surface depends on:',
+        options: ['Enclosed charge only', 'Surface area only', 'External charges', 'Electric potential'],
+        answer: 0,
+      },
+      'Calculus AB': {
+        q: '[Calculus AB] If f′(x) changes from positive to negative at x = c, then f has a:',
+        options: ['Local maximum at c', 'Local minimum at c', 'Point of inflection', 'Vertical asymptote'],
+        answer: 0,
+      },
+      'Calculus BC': {
+        q: '[Calculus BC] A p-series Σ(1/nᵖ) converges if and only if:',
+        options: ['p > 1', 'p ≥ 1', '0 < p < 1', 'p < 0'],
+        answer: 0,
+      },
+      Chemistry: {
+        q: '[Chemistry] A reaction is thermodynamically favorable at all temperatures when:',
+        options: ['ΔH < 0 and ΔS > 0', 'ΔH > 0 and ΔS < 0', 'ΔH < 0 and ΔS < 0', 'ΔH > 0 and ΔS > 0'],
+        answer: 0,
+      },
+      Biology: {
+        q: '[Biology] Which process directly produces the most ATP during aerobic cellular respiration?',
+        options: ['Oxidative phosphorylation', 'Glycolysis', 'Citric acid cycle', 'Fermentation'],
+        answer: 0,
+      },
+      Precalculus: {
+        q: '[Precalculus] The horizontal asymptote of f(x) = (6x² + 1) / (2x² − 5) is:',
+        options: ['y = 3', 'y = 0', 'y = 6', 'None'],
+        answer: 0,
+      },
+      Statistics: {
+        q: '[Statistics] A p-value of 0.02 at significance level α = 0.05 means you should:',
+        options: ['Reject the null hypothesis', 'Fail to reject the null', 'Accept the null is true', 'Increase α to 0.10'],
+        answer: 0,
+      },
+      Psychology: {
+        q: '[Psychology] Strengthening a behavior by removing an unpleasant stimulus is called:',
+        options: ['Negative reinforcement', 'Positive punishment', 'Negative punishment', 'Extinction'],
+        answer: 0,
+      },
+      'Environmental Science': {
+        q: '[APES] Roughly what percentage of energy transfers from one trophic level to the next?',
+        options: ['10%', '50%', '25%', '90%'],
+        answer: 0,
+      },
+    };
+
+    const GENERAL_AP_LOGIC = [
+      {
+        q: '[AP FRQ Strategy] What earns the highest consistency on College Board Free-Response questions?',
+        options: ['Hitting exact rubric reasoning & units', 'Writing long filler paragraphs', 'Skipping explanations after numbers', 'Guessing formulas'],
+        answer: 0,
+      },
+      {
+        q: '[AP MCQ Logic] When two choices look almost identical on an AP exam, you should:',
+        options: ['Check which directly matches the stem’s constraint', 'Pick randomly', 'Always choose the longer one', 'Skip without eliminating'],
+        answer: 0,
+      },
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        q: 'How does the 4+ score refund guarantee work?',
+        a: 'We stand behind our system. If you complete the AxiomAP coursework and follow our structured roadmap, we guarantee a minimum score of 4 on your AP exam—or you qualify for a full refund.',
+      },
+      {
+        q: 'Why can’t I just study using generic AI alone?',
+        a: 'Generic AI tools often miss exact College Board FRQ rubric keywords, hallucinate tricky edge cases, and explain topics passively without teaching high-speed MCQ elimination traps. AxiomAP is engineered by 5s and 1550+ scorers with real teaching experience.',
+      },
+      {
+        q: 'What is the "80% luck" approach?',
+        a: 'Because the College Board no longer recycles old questions, memorizing past leaks or studying blindly leaves roughly 80% of your score to luck. Mastering core logic and strategic approach eliminates luck from the equation.',
+      },
+      {
+        q: 'How do the SAT and AP diagnostics work?',
+        a: 'Our quick 3–5 question diagnostics test your reasoning pattern and give you an instant baseline (1100–1300 for SAT weighted by performance, or 3–4 for APs) along with your roadmap to 1500+ or a 5.',
+      },
+      {
+        q: 'When does the full course launch?',
+        a: 'We roll out early access to waitlist members first ahead of exam day. Join the waitlist and we will email you immediately whenever new College Board-aligned updates drop.',
+      },
+      {
+        q: 'Which subjects are included?',
+        a: 'Digital SAT (English, Math, Both) plus all 12 AP exams: Physics 1, Physics 2, Physics C: Mechanics, Physics C: E&M, Calculus AB, Calculus BC, Chemistry, Biology, Precalculus, Statistics, Psychology, and Environmental Science.',
+      },
+    ];
+
+    // ---------------- STATE ----------------
+    let selectedApSubjects = new Set();
+    let activeTrack = 'SAT'; // 'SAT' | 'AP'
+    let activeSatFocus = 'Both';
+    let quizQueue = [];
+    let quizIndex = 0;
+    let quizCorrect = 0;
+
+    // ---------------- VIEW SWITCHER ----------------
+    function switchView(viewName) {
+      const views = ['home', 'sat-select', 'ap-select', 'quiz', 'results', 'waitlist', 'faq'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      const navHome = document.getElementById('nav-home');
+      const navFaq = document.getElementById('nav-faq');
+      const isFaq = viewName === 'faq';
+      const isWaitlist = viewName === 'waitlist';
+
+      navHome.className = (!isFaq && !isWaitlist)
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white/10 text-white shadow-sm'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-gray-400 hover:text-white';
+      navFaq.className = isFaq
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white/10 text-white shadow-sm'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-gray-400 hover:text-white';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBackFromQuiz() {
+      switchView(activeTrack === 'SAT' ? 'sat-select' : 'ap-select');
+    }
+
+    // ---------------- AP SELECTOR ----------------
+    function initApGrid() {
+      const grid = document.getElementById('ap-subjects-grid');
+      grid.innerHTML = '';
+      AP_SUBJECTS.forEach((subj) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = subj.id;
+        btn.className = 'ap-card text-left p-4 rounded-2xl bg-[#11141c]/90 border border-white/10 hover:border-indigo-400/50 transition-all flex items-start gap-3';
+        btn.innerHTML = `
+          <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[10px] font-display font-bold text-indigo-300 shrink-0">
+            ${subj.tag}
+          </div>
+          <div class="min-w-0">
+            <h4 class="font-display font-bold text-sm text-white leading-tight mb-0.5">${subj.id}</h4>
+            <p class="text-[11px] text-gray-400 leading-snug">${subj.desc}</p>
+          </div>
+        `;
+        btn.onclick = () => toggleApSubject(subj.id, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleApSubject(id, btn) {
+      if (selectedApSubjects.has(id)) {
+        selectedApSubjects.delete(id);
+        btn.classList.remove('border-indigo-400', 'bg-indigo-500/15', 'shadow-md', 'shadow-indigo-500/10');
+        btn.classList.add('border-white/10', 'bg-[#11141c]/90');
+      } else {
+        selectedApSubjects.add(id);
+        btn.classList.remove('border-white/10', 'bg-[#11141c]/90');
+        btn.classList.add('border-indigo-400', 'bg-indigo-500/15', 'shadow-md', 'shadow-indigo-500/10');
+      }
+
+      const count = selectedApSubjects.size;
+      document.getElementById('ap-selected-count').textContent = `${count} exam${count === 1 ? '' : 's'} selected`;
+      document.getElementById('ap-start-btn').disabled = count === 0;
+    }
+
+    // ---------------- QUIZ ENGINE ----------------
+    function startSatDiagnostic(focus) {
+      activeTrack = 'SAT';
+      activeSatFocus = focus;
+      quizQueue = SAT_QUESTIONS[focus] || SAT_QUESTIONS.Both;
+      quizIndex = 0;
+      quizCorrect = 0;
+      document.getElementById('quiz-subject-badge').textContent = `SAT · ${focus}`;
+      renderQuestion();
+      switchView('quiz');
+    }
+
+    function startApDiagnostic() {
+      if (selectedApSubjects.size === 0) return;
+      activeTrack = 'AP';
+      const chosen = Array.from(selectedApSubjects);
+      const questions = [];
+
+      chosen.forEach((id) => {
+        if (AP_QUESTIONS_BY_SUBJECT[id] && questions.length < 4) {
+          questions.push(AP_QUESTIONS_BY_SUBJECT[id]);
+        }
+      });
+
+      // Ensure 3-5 questions total
+      for (let i = 0; i < GENERAL_AP_LOGIC.length && questions.length < 4; i++) {
+        questions.push(GENERAL_AP_LOGIC[i]);
+      }
+
+      quizQueue = questions;
+      quizIndex = 0;
+      quizCorrect = 0;
+      document.getElementById('quiz-subject-badge').textContent = chosen.length === 1 ? chosen[0] : `${chosen.length} AP Exams`;
+      renderQuestion();
+      switchView('quiz');
+    }
+
+    function renderQuestion() {
+      const item = quizQueue[quizIndex];
+      const progress = ((quizIndex + 1) / quizQueue.length) * 100;
+      document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+      document.getElementById('quiz-step-label').textContent = `Question ${quizIndex + 1} of ${quizQueue.length}`;
+      document.getElementById('quiz-question-text').textContent = item.q;
+
+      const optionsEl = document.getElementById('quiz-options');
+      optionsEl.innerHTML = '';
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-white/5 hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/50 text-gray-200 hover:text-white transition-all text-sm sm:text-base flex items-center gap-3';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-md bg-white/10 text-xs font-semibold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
+        btn.onclick = () => {
+          if (idx === item.answer) quizCorrect += 1;
+          quizIndex += 1;
+          if (quizIndex < quizQueue.length) {
+            renderQuestion();
+          } else {
+            renderResults();
+            switchView('results');
+          }
+        };
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function renderResults() {
+      const ratio = quizQueue.length ? quizCorrect / quizQueue.length : 0.5;
+      const eyebrow = document.getElementById('result-eyebrow');
+      const scoreEl = document.getElementById('result-score');
+      const headlineEl = document.getElementById('result-headline');
+      const glazeEl = document.getElementById('result-glaze');
+      const roadmapEl = document.getElementById('result-roadmap');
+      const pitchTitle = document.getElementById('pitch-change-title');
+      const pitchBody = document.getElementById('pitch-change-body');
+
+      if (activeTrack === 'SAT') {
+        // Weighted randomized score between 1100 and 1300
+        let satScore;
+        if (ratio >= 0.5) {
+          satScore = 1220 + Math.floor(Math.random() * 9) * 10; // 1220..1300
+        } else {
+          satScore = 1100 + Math.floor(Math.random() * 10) * 10; // 1100..1190
+        }
+
+        eyebrow.textContent = `Estimated Digital SAT Baseline (${activeSatFocus})`;
+        scoreEl.textContent = `${satScore}`;
+        headlineEl.textContent = 'You have the potential to reach 1500+ with this coursework.';
+        glazeEl.textContent = 'Seriously—your logic and intuition already put you ahead of most test-takers. Give your brain the right strategic system and 1500+ is completely within reach.';
+        pitchTitle.textContent = 'The SAT Has Changed — No More Recycled Questions';
+        pitchBody.innerHTML = 'The College Board does <strong class="text-white">not</strong> recycle old questions anymore. The Digital SAT relies purely on <strong class="text-white">logic, pattern recognition, and approach</strong>.';
+
+        roadmapEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <p class="text-[11px] uppercase tracking-wider text-cyan-400 font-semibold mb-1">Baseline</p>
+            <p class="font-display font-bold text-2xl text-white">${satScore}</p>
+            <p class="text-xs text-gray-400">Weighted diagnostic</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <p class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold mb-1">Growth Zone</p>
+            <p class="font-display font-bold text-2xl text-white">+${1500 - satScore} pts</p>
+            <p class="text-xs text-gray-400">Zero-to-hero system</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 to-cyan-500/15 border border-cyan-500/30 text-center">
+            <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-1">Target Potential</p>
+            <p class="font-display font-bold text-2xl text-white">1500+</p>
+            <p class="text-xs text-gray-300">Achievable with AxiomAP</p>
+          </div>
+        `;
+      } else {
+        const baseScore = ratio >= 0.5 ? '4' : '3';
+        eyebrow.textContent = 'Estimated AP Functioning Score';
+        scoreEl.textContent = `${baseScore} / 5`;
+        headlineEl.textContent = 'You are functioning at a 3–4—and ready to lock in a 5.';
+        glazeEl.textContent = 'Your analytical instincts are sharp. With targeted FRQ rubric precision and MCQ elimination tricks, stepping up to a 5 is totally yours.';
+        pitchTitle.textContent = 'AP Exams Test Logic & Approach, Not Memorization';
+        pitchBody.innerHTML = 'Rote memorization breaks under exam twists. The College Board grades <strong class="text-white">logic, structured FRQ reasoning, and MCQ pattern mastery</strong>.';
+
+        roadmapEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <p class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold mb-1">Current Pace</p>
+            <p class="font-display font-bold text-2xl text-white">3–4</p>
+            <p class="text-xs text-gray-400">Baseline range</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <p class="text-[11px] uppercase tracking-wider text-violet-400 font-semibold mb-1">Key Weapon</p>
+            <p class="font-display font-bold text-2xl text-white">FRQ + MCQ</p>
+            <p class="text-xs text-gray-400">Infinite practice drills</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 to-cyan-500/15 border border-emerald-500/30 text-center">
+            <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-1">Target Potential</p>
+            <p class="font-display font-bold text-2xl text-white">5 / 5</p>
+            <p class="text-xs text-gray-300">Guaranteed 4+ or refund</p>
+          </div>
+        `;
+      }
+    }
+
+    // ---------------- FAQ ACCORDION ----------------
+    function initFAQ() {
+      const container = document.getElementById('faq-container');
+      container.innerHTML = '';
+      FAQ_ITEMS.forEach((item, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'rounded-2xl bg-[#11141c]/90 border border-white/10 overflow-hidden transition-all';
+        wrapper.innerHTML = `
+          <button type="button" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/5 transition-colors" onclick="toggleFaq(${index})">
+            <span class="font-display font-semibold text-sm sm:text-base text-white">${item.q}</span>
+            <svg id="faq-icon-${index}" class="w-4 h-4 text-indigo-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="faq-body-${index}" class="hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-white/5 pt-3">
+            ${item.a}
+          </div>
+        `;
+        container.appendChild(wrapper);
+      });
+    }
+
+    function toggleFaq(index) {
+      const body = document.getElementById(`faq-body-${index}`);
+      const icon = document.getElementById(`faq-icon-${index}`);
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    // ---------------- FORMSPREE FETCH (NO REDIRECT) ----------------
+    const wlForm = document.getElementById('waitlist-form');
+    const wlStatus = document.getElementById('wl-status');
+    const wlBtn = document.getElementById('wl-submit-btn');
+
+    wlForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const originalText = wlBtn.textContent;
+      wlBtn.disabled = true;
+      wlBtn.textContent = 'Joining...';
+      wlStatus.classList.add('hidden');
+
+      try {
+        const res = await fetch(wlForm.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(wlForm),
+        });
+
+        wlStatus.classList.remove('hidden');
+        if (res.ok) {
+          wlForm.reset();
+          wlStatus.className = 'text-sm text-center font-medium text-emerald-400 pt-1';
+          wlStatus.textContent = "You're on the AxiomAP waitlist! We'll email you the moment updates drop.";
+        } else {
+          wlStatus.className = 'text-sm text-center font-medium text-rose-400 pt-1';
+          wlStatus.textContent = "Couldn't submit right now. Please try again.";
+        }
+      } catch {
+        wlStatus.className = 'text-sm text-center font-medium text-rose-400 pt-1';
+        wlStatus.textContent = 'Network error. Please check your connection and retry.';
+      } finally {
+        wlBtn.disabled = false;
+        wlBtn.textContent = originalText;
+      }
+    });
+
+    // ---------------- AI SUPPORT BOT ----------------
+    function toggleChat(forceState) {
+      const panel = document.getElementById('ai-chat-panel');
+      if (typeof forceState === 'boolean') {
+        panel.classList.toggle('hidden', !forceState);
+      } else {
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    function appendChatMessage(sender, text) {
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      if (sender === 'user') {
+        div.className = 'flex justify-end';
+        div.innerHTML = `<div class="bg-gradient-to-r from-indigo-500 to-cyan-500 text-white rounded-2xl rounded-tr-sm px-3.5 py-2 max-w-[85%] leading-relaxed">${text}</div>`;
+      } else {
+        div.className = 'flex items-start gap-2.5';
+        div.innerHTML = `
+          <div class="w-6 h-6 rounded-md bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">AI</div>
+          <div class="bg-white/5 border border-white/10 text-gray-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[85%] leading-relaxed">${text}</div>
+        `;
+      }
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function getBotReply(input) {
+      const q = input.toLowerCase();
+      if (q.includes('refund') || q.includes('guarantee') || q.includes('policy') || q.includes('4+')) {
+        return 'Our policy guarantees a <strong>minimum score of 4</strong> on your AP exam if you complete the coursework—or you get a <strong>full refund</strong>.';
+      }
+      if (q.includes('luck') || q.includes('80')) {
+        return 'The <strong>80% luck trap</strong> happens when students memorize old leaks or study blindly. Since College Board doesn’t recycle questions, mastering logic eliminates luck.';
+      }
+      if (q.includes('ap') || q.includes('subject') || q.includes('list') || q.includes('physics') || q.includes('calc')) {
+        return 'We cover all <strong>12 APs</strong>: Physics 1, Physics 2, Physics C (Mech &amp; E&amp;M), Calc AB/BC, Chem, Bio, Precalc, Stats, Psych, and Environmental Science.';
+      }
+      if (q.includes('sat') || q.includes('1500') || q.includes('1100') || q.includes('1300')) {
+        return 'Our Digital SAT diagnostic estimates a weighted baseline between <strong>1100 and 1300</strong> and shows your exact path to <strong>1500+</strong>.';
+      }
+      if (q.includes('ai') || q.includes('tutor')) {
+        return 'Generic AI misses rubric keywords and MCQ traps. AxiomAP is built by <strong>5s &amp; 1550+ veterans</strong> with real teaching experience.';
+      }
+      if (q.includes('price') || q.includes('cost') || q.includes('free') || q.includes('waitlist')) {
+        return 'Joining the waitlist is <strong>100% free</strong> with zero spam. You will be notified first by email when enrollment opens.';
+      }
+      return 'Great question! Check out the <strong>Home</strong> tab to take your diagnostic, browse the <strong>FAQ</strong>, or join the <strong>Waitlist</strong> for early access.';
+    }
+
+    function sendQuickReply(text) {
+      appendChatMessage('user', text);
+      setTimeout(() => appendChatMessage('bot', getBotReply(text)), 260);
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendChatMessage('user', text);
+      setTimeout(() => appendChatMessage('bot', getBotReply(text)), 280);
+    });
+
+    // Initialize dynamic sections
+    initApGrid();
+    initFAQ();
+  </script>
+</body>
+</html>
